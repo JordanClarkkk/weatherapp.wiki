@@ -172,6 +172,4 @@ Added 2 containers, one for backend and one for frontend:
 
 2. Hosting an app that has a front end and back end that need to communicate. All tutorials etc. that I could find were using one image to host an app
 
-4. Using the AWS system in general was pretty difficult for the first time and I found their official documentation to be verbose and difficult as a beginner
-
-
+4. Using the AWS system in general was pretty difficult for the first time and I found their official documentation to be verbose and difficult to understand as a beginner 
