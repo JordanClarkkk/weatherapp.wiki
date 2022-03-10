@@ -209,6 +209,7 @@ Now, Ansible could connect to Ubuntu.
 ```
 
 3. Add variable to the hosts file
+```
 [docker:vars]
 ansible_user=type-username-here
 ansible_password=password-here
