@@ -48,6 +48,11 @@ docker-compose -f docker-compose.yml -f docker-compose-with-reloading.yml up
 ```
 It took me a while to figure out the path to the volumes (/var/lib/docker/volumes/nameOfVolume).
 
+2. I knew Docker compose could handle the creation of volumes, however, on my Windows machine, the default config. was not working. So, as a workaround, my README shows that you should create the volume before running docker-compose, but when doing this I had to tell docker-compose to look for an already created volume, using:
+```
+external: true
+```
+
 3. I was unable to get the live reload to actually work. On my browser, when I load the app, I receive a message in the console 'Live Reloading Enabled'. However, when I make changes to the code, nothing happens.
 
 When I checked, I realised that my docker-compose files were not actually mounting the volume to the containers, and so I altered it and managed to get it mounting. I thought this would solve the problem. Unfortunately, it didn't. I have tried several different methods of solving this, but haven't managed to figure it out, yet.
@@ -168,8 +173,78 @@ Added 2 containers, one for backend and one for frontend:
 
 ## Challenges I encountered
 
-1. Being unable to open the app
+1. Being unable to run the app in the cloud, despite all of the configuration above, and the app working locally. When I opened the IP given by AWS, it refused connection 
 
-2. Hosting an app that has a front end and back end that need to communicate. All tutorials etc. that I could find were using one image to host an app
+2. Using the AWS system in general was pretty difficult for the first time and I found their official documentation to be verbose and difficult to understand as a new user
 
-4. Using the AWS system in general was pretty difficult for the first time and I found their official documentation to be verbose and difficult to understand as a new user
+# Ansible
+
+As I use Windows, the easiest way I found to use Ansible was via a virtual Ubuntu machine. Because of this I had to do a few extra steps in order to connect to the virtual machine:
+
+1. Created an SSH key on my windows machine, using:
+```
+ssh-keygen
+```
+
+2. Installed SSH on Ubuntu:
+```
+sudo apt install openssh-server #Installs SSH
+sudo ufw allow ssh              #Enables SSH access on firewall
+```
+
+3. Copied the generated public key to Ubuntu
+```
+.ssh/authorized_keys
+```
+Now, Ansible could connect to Ubuntu.
+
+## What I did
+
+1. After researching the playbook format etc., I then started with the Docker install playbook.
+
+2. I started by defining the hosts in my etc/ansible/hosts file
+```
+[docker]
+172.23.71.231
+```
+
+3. Add variable to the hosts file
+[docker:vars]
+ansible_user=type-username-here
+ansible_password=password-here
+ansible_become_passowrd=become-password-here
+```
+
+4. Now, I could define the hosts in the playbook:
+```
+- hosts: docker 
+  become: true
+  tasks:
+```
+
+5. I then defined all of my plays in ansible, from install to gpg keys and adding handlers.
+
+6. Once I had written the Ansible playbook, I ran it to check that it worked by using
+```
+ansible-playbook docker-install.yml kK
+```
+
+7. Everything was successful, so I started on the playbook to run the weatherapp.
+
+8. As Docker was installed and the repo was already cloned and setup in a way that allowed docker-compose to do all of the hard work, I simply only needed one Ansible.builtin.command:
+```
+docker-compose -f docker-compose.yml -f docker-compose-with-reloading.yml up
+```
+
+## Challenges I encountered
+
+1. Whilst I found Ansible to be straightforward syntaxwise, I struggled to get it working on my Windows machine, hence the initial Ubuntu steps detailed above. However, I did these steps AFTER I had written the playbooks
+
+2. In order to test my work, I had to send my Ansible playbook to a friend who has a Mac and he said everything worked. Then, he helped me with the set up of Ubuntu, so I could run Ansible myself
+
+2. The indentation/format is so specific that it caused a few simple errors
+
+
+Overall, I have found these tasks to be very challenging. However, I have thoroughly enjoyed using and learning these new technologies and methods of working. I hope this commentary was not too long! 
+
+Thanks for your time! 👍 😄 
